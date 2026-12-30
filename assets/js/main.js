@@ -231,9 +231,16 @@
 						if (x = $image_img.data('position'))
 							$image.css('background-position', x);
 
-					// Hide original img.
-						$image_img.hide();
+					// Hide original img (visually only, so its alt text stays available to screen readers).
+						$image_img.css({ display: 'block', width: '100%', height: '100%', opacity: 0 });
 
+			});
+
+		// Textes alternatifs des images agrandies (poptrox retire les href, on les lit donc avant).
+			var popupAlts = {};
+
+			$main.find('.thumb > a.image[data-alt]').each(function() {
+				popupAlts[$(this).attr('href')] = $(this).attr('data-alt');
 			});
 
 		// Poptrox.
@@ -269,21 +276,29 @@
 				windowMargin: 50
 			});
 
-			// Vidéos dans la lightbox.
+			// Lightbox : distingue les vidéos et renseigne l'alt des images.
 			var $popup = $('.poptrox-popup');
 
 			$popup.on('poptrox_switch', function() {
-				$popup
-					.toggleClass('is-video', $popup.find('.pic iframe').length > 0)
-					.removeClass('video-started');
+
+				var $img = $popup.find('.pic img');
+
+				$popup.toggleClass('is-video', $popup.find('.pic iframe').length > 0);
+				$img.attr('alt', popupAlts[$img.attr('src')] || '');
+
 			});
 
-			// Hack: Set margins to 0 when 'xsmall' activates.
-				breakpoints.on('<=xsmall', function() {
+			// Laisse défiler la légende au doigt (l'overlay de poptrox bloque touchmove).
+			$popup.on('touchmove', '.caption', function(event) {
+				event.stopPropagation();
+			});
+
+			// Hack: Set margins to 0 when 'small' activates.
+				breakpoints.on('<=small', function() {
 					$main[0]._poptrox.windowMargin = 0;
 				});
 
-				breakpoints.on('>xsmall', function() {
+				breakpoints.on('>small', function() {
 					$main[0]._poptrox.windowMargin = 50;
 				});
 
